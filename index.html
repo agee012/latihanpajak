@@ -1,0 +1,925 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kuis Perpajakan II</title>
+<meta name="claude:search" content="Kuis latihan pilihan ganda dan isian angka untuk mata kuliah Perpajakan II: PPN, PPnBM, BPHTB, PBB, dan Bea Meterai. Ada mode latihan dengan pembahasan langsung dan mode ujian dengan skor di akhir. Tampilan bersih seperti aplikasi belajar atau kuis LMS.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: satu kolom fokus (kartu soal) + navigator nomor yang berpindah ke atas di layar sempit. */
+  :root {
+    --bg: #eef1f6;
+    --surface: #ffffff;
+    --surface-2: #f5f7fb;
+    --ink: #14202e;
+    --ink-2: #4a5a6e;
+    --line: #d5dce7;
+    --accent: #1f4fa3;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3ebf8;
+    --good: #17724a;
+    --good-soft: #def2e7;
+    --bad: #b0342a;
+    --bad-soft: #f8e1de;
+    --warn: #8a5a00;
+    --warn-soft: #fbf0d5;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1620; --surface: #172230; --surface-2: #1d2b3c; --ink: #e8eef6; --ink-2: #9fb0c4;
+      --line: #2c3c50; --accent: #7aa7ee; --accent-ink: #0c1724; --accent-soft: #1f3250;
+      --good: #5dd49a; --good-soft: #17382b; --bad: #ff8d82; --bad-soft: #43201d;
+      --warn: #f0c36a; --warn-soft: #3b2f12; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1620; --surface: #172230; --surface-2: #1d2b3c; --ink: #e8eef6; --ink-2: #9fb0c4;
+    --line: #2c3c50; --accent: #7aa7ee; --accent-ink: #0c1724; --accent-soft: #1f3250;
+    --good: #5dd49a; --good-soft: #17382b; --bad: #ff8d82; --bad-soft: #43201d;
+    --warn: #f0c36a; --warn-soft: #3b2f12; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body);
+    padding-block: 20px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* kepala */
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .top h1 { font-size: 1.35rem; }
+  .top .sub { color: var(--ink-2); font-size: 0.85rem; }
+
+  .btn {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 16px; font-weight: 500;
+    min-height: 40px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; }
+
+  /* layar mulai */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .setup { display: grid; gap: 22px; }
+  .setup h2 { font-size: 1.1rem; margin-bottom: 4px; }
+  .muted { color: var(--ink-2); }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+  .mode {
+    text-align: left; background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  }
+  .mode b { display: block; font-family: var(--font-head); font-size: 1rem; margin-bottom: 2px; }
+  .mode span { color: var(--ink-2); font-size: 0.86rem; }
+  .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    border: 1.5px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 7px 14px; font-weight: 500; font-size: 0.9rem;
+  }
+  .chip .c { color: var(--ink-2); margin-left: 6px; font-weight: 400; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .toggle { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .resume { background: var(--warn-soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+
+  /* kuis */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 16px; align-items: start; }
+  .main { display: grid; gap: 12px; min-width: 0; }
+  .side { position: sticky; top: 12px; display: grid; gap: 12px; min-width: 0; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; color: var(--accent);
+  }
+  .meta { color: var(--ink-2); font-size: 0.82rem; }
+  .qnum { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; }
+  .qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+  .ctx { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; color: var(--ink-2); font-size: 0.9rem; display: grid; gap: 8px; }
+  .ctx p { margin: 0; }
+  .qtext { font-size: 1.02rem; margin: 0 0 16px; max-width: 70ch; overflow-wrap: anywhere; }
+  .tbl-wrap { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 8px; }
+  table.t { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.88rem; }
+  table.t th, table.t td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  table.t th { background: var(--surface-2); font-weight: 600; }
+  table.t tr:last-child td { border-bottom: 0; }
+
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; text-align: left;
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 14px; width: 100%;
+  }
+  .opt .l { font-family: var(--font-head); font-weight: 700; color: var(--ink-2); }
+  .opt .tx { overflow-wrap: anywhere; }
+  .opt:hover:not([disabled]) { border-color: var(--accent); }
+  .opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.sel .l { color: var(--accent); }
+  .opt.ok { border-color: var(--good); background: var(--good-soft); }
+  .opt.ok .l { color: var(--good); }
+  .opt.no { border-color: var(--bad); background: var(--bad-soft); }
+  .opt.no .l { color: var(--bad); }
+  .opt.extra { border-style: dashed; }
+  .opt[disabled] { cursor: default; }
+
+  .fields { display: grid; gap: 14px; }
+  .field label { display: block; margin-bottom: 6px; font-weight: 500; overflow-wrap: anywhere; }
+  .inwrap { display: flex; align-items: stretch; max-width: 360px; }
+  .inwrap span { background: var(--surface-2); border: 1.5px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; padding: 9px 12px; color: var(--ink-2); }
+  .inwrap input {
+    flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 0 8px 8px 0; background: var(--surface); color: var(--ink);
+    padding: 9px 12px; font: inherit; font-variant-numeric: tabular-nums;
+  }
+  .field.ok input, .field.ok span { border-color: var(--good); }
+  .field.ok input { background: var(--good-soft); }
+  .field.no input, .field.no span { border-color: var(--bad); }
+  .field.no input { background: var(--bad-soft); }
+  .fkey { margin-top: 6px; font-size: 0.86rem; color: var(--good); font-weight: 500; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+  .actions .sp { flex: 1; }
+  .flag { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; color: var(--ink-2); }
+  .flag[aria-pressed="true"] { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+
+  .fb { margin-top: 16px; border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; border: 1px solid var(--line); }
+  .fb.ok { background: var(--good-soft); border-color: var(--good); }
+  .fb.no { background: var(--bad-soft); border-color: var(--bad); }
+  .fb h3 { font-size: 1rem; }
+  .fb.ok h3 { color: var(--good); }
+  .fb.no h3 { color: var(--bad); }
+  .fb p { margin: 0; overflow-wrap: anywhere; }
+  .fb .k { font-weight: 600; }
+  .fb .calc { font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .fb .note { color: var(--warn); font-size: 0.88rem; background: var(--warn-soft); border-radius: 8px; padding: 8px 10px; }
+
+  /* navigator */
+  .nav { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .nav h3 { font-size: 0.9rem; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
+  .n {
+    height: 34px; border-radius: 7px; border: 1.5px solid var(--line); background: var(--surface-2); font-weight: 600; font-size: 0.82rem;
+    font-variant-numeric: tabular-nums; position: relative; padding: 0;
+  }
+  .n.ans { background: var(--accent-soft); border-color: var(--accent); }
+  .n.good { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+  .n.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .n.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .n.fl::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); border: 2px solid var(--surface); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 0.75rem; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid var(--line); }
+  .progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+
+  .confirm { background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; }
+
+  /* hasil */
+  .score { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .score .big { font-family: var(--font-head); font-size: 3rem; font-weight: 700; line-height: 1; }
+  .bars { display: grid; gap: 10px; margin-top: 16px; }
+  .brow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 10px; align-items: center; font-size: 0.9rem; }
+  .brow .track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .brow .fill { height: 100%; background: var(--accent); }
+  .rlist { display: grid; gap: 6px; margin-top: 12px; }
+  .ritem { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; width: 100%; }
+  .ritem .m { font-weight: 700; }
+  .ritem .m.g { color: var(--good); } .ritem .m.b { color: var(--bad); } .ritem .m.u { color: var(--ink-2); }
+  .ritem .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ritem small { color: var(--ink-2); }
+
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; order: -1; }
+    .qcard { padding: 16px; }
+    .brow { grid-template-columns: 78px minmax(0, 1fr) 54px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Kuis Perpajakan II</h1>
+      <div class="sub">PPN, PPnBM, BPHTB, PBB, dan Bea Meterai. Redaksi soal mengikuti soal asli dari kakak tingkat.</div>
+    </div>
+    <div class="row" id="topActions" hidden>
+      <button class="btn ghost" id="btnHome" type="button">Menu awal</button>
+    </div>
+  </header>
+
+  <!-- Menu awal -->
+  <section id="setup" class="panel setup" aria-label="Pengaturan kuis">
+    <div id="resume" class="resume" hidden>
+      <div class="row">
+        <div style="flex:1;min-width:200px"><b>Ada sesi yang belum selesai.</b> <span class="muted" id="resumeInfo"></span></div>
+        <button class="btn primary" id="btnResume" type="button">Lanjutkan</button>
+        <button class="btn" id="btnDiscard" type="button">Buang</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Mode</h2>
+      <div class="modes" role="group" aria-label="Pilih mode">
+        <button class="mode" type="button" data-mode="latihan" aria-pressed="true">
+          <b>Latihan</b><span>Jawab, lalu periksa. Kunci dan pembahasan langsung muncul per soal.</span>
+        </button>
+        <button class="mode" type="button" data-mode="ujian" aria-pressed="false">
+          <b>Ujian</b><span>Tidak ada kunci selama mengerjakan. Skor dan pembahasan keluar setelah selesai.</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Bab</h2>
+      <div class="chips" id="chips" role="group" aria-label="Pilih bab"></div>
+      <label class="toggle"><input type="checkbox" id="shuffle"><span>Acak urutan soal</span></label>
+      <p class="muted" style="margin:10px 0 0;font-size:.86rem">Urutan pilihan jawaban tidak diacak, sama seperti soal aslinya.</p>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="btnStart" type="button">Mulai kuis</button>
+      <span class="muted" id="startInfo"></span>
+    </div>
+  </section>
+
+  <!-- Kuis -->
+  <section id="quiz" hidden aria-label="Soal">
+    <div class="layout">
+      <div class="main">
+        <div class="bar">
+          <div><span class="tag" id="qBab"></span> <span class="meta" id="qHal"></span></div>
+          <div class="meta"><span id="modeLabel"></span> <span id="timer" class="num"></span></div>
+        </div>
+        <article class="qcard" id="card"></article>
+      </div>
+      <aside class="side">
+        <div class="nav">
+          <h3>Navigasi soal</h3>
+          <div class="grid" id="grid"></div>
+          <div class="progress"><div id="prog"></div></div>
+          <div class="meta num" id="progText"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div id="finishBox"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Hasil -->
+  <section id="result" hidden aria-label="Hasil"></section>
+</div>
+
+<script>
+/* Bank soal: redaksi dari soal asli (PDF kakak tingkat), kunci & pembahasan dari PDF yang sudah diaudit. */
+const BAB = { ppn: "PPN", ppnbm: "PPnBM", bphtb: "BPHTB", pbb: "PBB", meterai: "Bea Meterai" };
+
+const Q = [
+/* ---------------- PPN ---------------- */
+{ id: "ppn-amazing-a", bab: "ppn", hal: 1,
+  q: `PT. Amazing merupakan perusahaan yang omzetnya Rp 1,4 Milyar setahun. Pada Oktober tahun 2019 baru dikukuhkan sebagai PKP. Pada bulan September 2020 menyerahkan Barang Kena Pajak dengan nilai Peredaran usaha sebesar Rp 120.000.000,- pada bulan yang sama juga membeli barang dagangan senilai Rp. 90.000.000,- Berapa pajak masukan yang dapat dikreditkan pada bulan September 2020 ?`,
+  opts: [`PM yang dapat dikreditkan Rp 3 juta`, `PM yang dapat dikreditkan Rp 8,4 juta`, `PM yang dapat dikreditkan Rp 9 juta`, `PM yang dapat dikreditkan Rp 12 juta`],
+  a: 1,
+  exp: `PKP beromzet kecil boleh memakai pedoman pengkreditan PM khusus: PM = 70% × Pajak Keluaran untuk penyerahan BKP (60% untuk JKP), berdasarkan PMK-74/PMK.03/2010. Jadi PM bukan 10% × pembelian (Rp9 juta, ini jebakannya).`,
+  calc: `PK = 10% × 120 jt = 12 jt → PM = 70% × 12 jt = 8,4 jt.` },
+
+{ id: "ppn-amazing-b", bab: "ppn", hal: 1,
+  q: `PT. Amazing merupakan perusahaan yang omzetnya Rp 1,4 Milyar setahun. Pada Oktober tahun 2019 baru dikukuhkan sebagai PKP. Pada bulan September 2020 menyerahkan Barang Kena Pajak dengan nilai Peredaran usaha sebesar Rp 120.000.000,- pada bulan yang sama juga membeli barang dagangan senilai Rp. 90.000.000,- berapa PPN kurang bayar/ lebih bayar pada bulan September 2020`,
+  opts: [`Tidak ada PPN kurang bayar yang harus disetor`, `PPN kurang bayar yang harus disetor adalah Rp 3 juta`, `PPN kurang bayar yang harus disetor adalah Rp 3,6 juta`, `Terdapat kelebihan PPN pajak masukan yang dapat dikreditkan sebesar Rp 9 juta`],
+  a: 2,
+  exp: `Dengan pedoman pengkreditan PM 70% (PMK-74/PMK.03/2010), PPN yang disetor adalah Pajak Keluaran dikurangi PM yang boleh dikreditkan.`,
+  calc: `PK = 10% × 120 jt = 12 jt → PM = 70% × 12 jt = 8,4 jt → PPN disetor = 12 jt − 8,4 jt = 3,6 jt.` },
+
+{ id: "ppn-sinabung", bab: "ppn", hal: 2,
+  q: `PT A menyerahkan barang kena pajak secara cuma-cuma untuk membantu korban bencana di gunung sinabung senilai Rp 330.000.000 termasuk laba kotor 10%. Berapa PPN yang terutang atas penyerahan tersebut`,
+  opts: [`Rp30.000.000`, `Rp28.333.333`, `Rp33.000.000`, `Rp27.666.667`],
+  a: 0,
+  exp: `Pemberian cuma-cuma BKP adalah penyerahan BKP (Pasal 1A UU PPN). DPP-nya nilai lain: harga jual setelah dikurangi laba kotor (PMK-75/PMK.03/2010 jo. PMK-121/PMK.03/2015), sehingga laba tidak ikut dipajaki. Rp33 juta memakai harga jual penuh.`,
+  calc: `DPP = 330 jt ÷ 1,1 = 300 jt → PPN = 10% × 300 jt = 30 jt.`,
+  note: `Sejak 2025, DPP nilai lain pemberian cuma-cuma = 11/12 × (harga jual setelah laba kotor) dengan tarif 12% (PMK-131/2024 dan PMK-11/2025). Soal mengasumsikan tidak ada fasilitas khusus.` },
+
+{ id: "ppn-impor", bab: "ppn", hal: 3,
+  q: `PT A mengimpor barang kena pajak seharga Rp 500.000.000,- dengan biaya yang muncul antara lain biaya asuransi Rp 60.000.000,- biaya angkutan Rp 40.000.000,- dan biaya bongkar muat pelabuhan Rp 15.000.000 ketika hendak masuk ke pos bea cukai, PT A dikenakan Bea Masuk sebesar 5% dan PPN Impor yang juga harus dibayar oleh PT A sebesar Rp`,
+  opts: [`Rp65.475.000`, `Rp67.545.000`, `Rp64.575.000`, `Rp60.745.000`],
+  a: 2,
+  exp: `DPP PPN impor = nilai impor = nilai pabean (CIF) + bea masuk + pungutan pabean lainnya. Biaya angkut, asuransi, dan penanganan sampai tempat impor masuk nilai pabean, dan bea masuk dihitung dari CIF (bukan dari harga barang saja).`,
+  calc: `CIF = 500 + 60 + 40 + 15 = 615 jt → BM = 5% × 615 jt = 30,75 jt → nilai impor = 645,75 jt → PPN = 10% × 645,75 jt = 64,575 jt.`,
+  note: `Semua opsi hanya konsisten bila bongkar muat Rp15 juta dimasukkan ke CIF.` },
+
+{ id: "ppn-alamindah", bab: "ppn", hal: 4,
+  q: `PT Alam Indah merupakan perusahaan yang omzetnya Rp 1,5 Milyar setahun. Pada Oktober tahun 2019 baru dikukuhkan sebagai PKP. Pada bulan September 2020 menyerahkan Barang Kena Pajak dengan nilai peredaran usaha sebesar Rp 150.000.000,- pada bulan yang sama juga membeli barang dagangan senilai Rp 100.000.000,- Berapa pajak masukan yang dapat dikreditkan pada bulan september 2020`,
+  opts: [`PM yang dapat dikreditkan Rp 9 juta`, `PM yang dapat dikreditkan Rp 10 juta`, `PM yang dapat dikreditkan Rp 7 juta`, `PM yang dapat dikreditkan Rp 10,5 juta`],
+  a: 3,
+  exp: `Sama seperti soal PT Amazing: PM dihitung 70% dari Pajak Keluaran atas penyerahan BKP (PMK-74/PMK.03/2010), bukan 10% × pembelian (Rp10 juta, jebakan).`,
+  calc: `PK = 10% × 150 jt = 15 jt → PM = 70% × 15 jt = 10,5 jt (PPN disetor = 4,5 jt).` },
+
+{ id: "ppn-ipb", bab: "ppn", hal: 5,
+  ctx: [
+    `IPB adalah Perguruan Tinggi Negeri Berbadan Hukum di lingkungan Kementerian Pendidikan dan kebudayaan yang sebagian pendanaannya berasal dari APBN. Berikut adalah beberapa hal yang terjadi di IPB (dana APBN) pada Januari sampai dengan Desember 2020 (bukan kejadian sebenarnya, hanya untuk kepentingan soal/akademis). Semua pihak yang terlibat dalam kasus ini ber-NPWP kecuali disebutkan lain atau merupakan Subjek Pajak Luar Negeri. Pembayaran tidak menggunakan kartu kredit. Jumlah yang disebutkan tidak termasuk PPN dan sebelum pemotongan pajak, kecuali disebutkan lain.`,
+    `IPB mengadakan acara call for paper dan seminar internasional (dana APBN) dengan perincian kegiatan sebagai berikut:`,
+    `a. Membeli bensin/solar untuk seluruh kendaraan operasional kantor dalam rangka antar jemput tamu undangan, senilai Rp2.000.000,00.`,
+    `b. Membayar atas pembelian laser pointer senilai Rp2.750.000,00 kepada CV Wijaya.`,
+    `c. Membayar pembelian konsumsi rapat persiapan acara, berupa makan siang (kardusan) dan kudapan (dalam kemasan plastik) kepada Ibu Dedeh, senilai Rp4.000.000,00`,
+    `d. Membayar jasa dari CV Sedap yang menyediakan konsumsi berupa prasmanan makan siang acara seminar, senilai Rp40.000.000,00`
+  ],
+  q: `Membayar jasa dari CV Sedap yang menyediakan konsumsi berupa prasmanan. Apakah transaksi ini merupakan objek PPN`,
+  opts: [`Objek PPN`, `Bukan objek PPN`],
+  a: 1,
+  exp: `Jasa boga/katering termasuk jasa yang tidak dikenai PPN (daftar jasa negatif Pasal 4A ayat (3) UU PPN) karena menjadi objek pajak daerah. Dengan demikian tidak ada PPN yang dipungut atas tagihan CV Sedap.`,
+  note: `Pada soal asli ada tiga pertanyaan lanjutan (pemotong pajak, tarif PPh, jenis PPh). Itu aspek PPh Pasal 23 (2% × DPP) dan di luar lingkup lima pajak ini, jadi tidak dimasukkan.` },
+
+{ id: "ppn-ridho", bab: "ppn", hal: 6,
+  q: `Ridho membuka usaha penjualan emas perhiasan dan telah menjadi PKP. Omzet penjualan pada bulan Oktober 2020 sebesar Rp 200 juta ( tidak termasuk PPN). Pada bulan tersebut, Ridho dipungut PPN sebesar Rp 12 juta karena menyewa ruangan toko. Besarnya PPN yang harus disetorkan ke kas negara pada SPT masa PPN Oktober 2020 adalah`,
+  opts: [`Rp 20 juta`, `Rp 14 juta`, `Rp 4 juta`, `Rp 8 juta`],
+  a: 2,
+  exp: `Penyerahan emas perhiasan memakai DPP nilai lain 20% × harga jual (PMK-30/2014). PM yang berhubungan dengan penyerahan emas perhiasan (termasuk sewa toko Rp12 juta) tidak dapat dikreditkan, sehingga PPN yang disetor hanya Pajak Keluaran. Rp8 juta adalah jebakan karena mengurangkan PM.`,
+  calc: `DPP = 20% × 200 jt = 40 jt → PK = 10% × 40 jt = 4 jt → PM Rp12 jt tidak dikreditkan → setor 4 jt.`,
+  note: `PMK-30/2014 sudah dicabut PMK-48/2023 yang memakai skema besaran tertentu.` },
+
+{ id: "ppn-pringsewu-k3", bab: "ppn", hal: 7,
+  q: `Pada 10 Desember 2019, PT Pringsewu menyerahkan sejumlah buku panduan keselamatan kerja senilai Rp 6.500.000,00 kepada PT Matsuhina (NPWP: 01.274.564.6-350.000) perusahaan garmen di Kawasan Berikat Cikarang. Invoice akan diterbitkan dalam waktu seminggu setelah penyerahan buku.`,
+  opts: [`070.900-18.00000010 dengan nilai PPN Rp nol`, `010.900-19.00000010 dengan nilai PPN Rp 650 ribu`, `040.900-19.00000010 dengan nilai PPN Rp 650 ribu`, `090.900-19.00000010 dengan nilai PPN Rp nol`],
+  a: 0,
+  exp: `Penyerahan BKP dari dalam Daerah Pabean ke Kawasan Berikat mendapat fasilitas PPN tidak dipungut, sehingga PPN nol tetapi Faktur Pajak tetap dibuat dengan kode transaksi 07. Kode 01 (normal) dan 04 (nilai lain) memunculkan PPN Rp650 ribu sehingga salah; kode 09 untuk penyerahan aktiva Pasal 16D.`,
+  note: `Opsi satu-satunya yang berkode 07 dan PPN nol adalah a. Digit tahun "18" pada opsi a janggal untuk penyerahan Des 2019, tetapi substansi yang diuji (kode 07, PPN nol) hanya ada di opsi a.` },
+
+{ id: "ppn-bukucerita", bab: "ppn", hal: 12,
+  q: `Pada 13 Desember 2019, PT Pringsewu Menyumbangkan sejumlah buku cerita kepada panti asuhan kasih sayang ibu. Dalam kondisi normal harga jual buku cerita itu bernilai Rp 2.100.000,00 (termasuk laba 20%)`,
+  opts: [`040.900-19.00000012 dengan nilai PPN Rp 175 ribu`, `010.900-19.00000012 dengan nilai PPN Rp 175 ribu`, `040.900-18.00000012 dengan nilai PPN Rp 210 ribu`, `010.900-19.00000012 dengan nilai PPN Rp 210 ribu`],
+  a: 0,
+  exp: `Pemberian cuma-cuma adalah penyerahan BKP; buku cerita bukan buku pelajaran umum sehingga tidak dibebaskan. DPP nilai lain = harga jual dikurangi laba kotor, dan Faktur Pajak memakai kode 04 (DPP nilai lain). PPN Rp210 ribu keliru karena laba ikut dipajaki.`,
+  calc: `DPP = 2.100.000 ÷ 1,2 = 1.750.000 → PPN = 10% × 1.750.000 = 175.000.` },
+
+{ id: "ppn-jalanjalan", bab: "ppn", hal: 15,
+  q: `PT Jalan-jalan (PKP) merupakan perusahaan biro perjalanan. Pada bulan September 2020, PT Jalan-jalan mempunyai transaksi sbb : a) Memberikan pelayanan paket wisata (diluar tiket pesawat) dengan nilai Rp 200 juta, b) Memberikan pelayanan paket wisata termasuk tiket pesawat (sebesar Rp 50 juta) dengan nilai 150 juta, c) Membayar pembelian komputer dan AC senilai Rp 15 juta dengan No Faktur 010.000.20.00004235. Maka pernyataan yang benar adalah`,
+  opts: [`PPN yang harus disetor adalah Rp 28,5 juta`, `Total DPP PPN sebesar Rp 350 juta`, `PPN yang menjadi pajak keluaran Rp 3 juta`, `PPN masukan dikreditkan sebesar Rp 1,5 juta`],
+  a: 2,
+  exp: `Jasa biro perjalanan wisata memakai DPP nilai lain 10% × jumlah tagihan, tidak termasuk tiket pesawat (PMK-75/2010 jo. PMK-121/2015). PM yang berhubungan dengan jasa ini tidak dapat dikreditkan, sehingga opsi d salah dan PPN yang disetor sama dengan Pajak Keluaran (Rp3 juta, bukan Rp28,5 juta).`,
+  calc: `Tagihan = 200 + (150 − 50) = 300 jt → DPP = 10% × 300 jt = 30 jt → PK = 10% × 30 jt = 3 jt. PM 1,5 jt (10% × 15 jt) tidak dikreditkan.` },
+
+{ id: "ppn-xyz", bab: "ppn", hal: 18,
+  q: `PT XYZ (perusahaan garmen) menyerahkan pakaian seragam kepada Pemda Bogor sesuai pesanan. Barang diserahkan seluruhnya pada tanggal 20 Januari 2020. PT XYZ menyampaikan nota tagihan tanggal 10 Februari 2020. Pembayaran dilakukan tanggal 3 Maret 2020. Faktur Pajak dibuat paling lambat`,
+  opts: [`tanggal 20 Januari 2020`, `akhir Februari 2020`, `tanggal 3 Maret 2020`, `tanggal 10 Februari 2020`],
+  a: 3,
+  exp: `Untuk penyerahan kepada instansi pemerintah yang menjadi pemungut PPN, Faktur Pajak dibuat pada saat PKP menyampaikan tagihan (PMK-151/PMK.011/2013). Aturan umum "akhir bulan berikutnya" (akhir Februari) tidak dipakai karena ada ketentuan khusus untuk penyerahan kepada pemungut.`,
+  note: `Di PDF asli, tulisan pada tangkapan layar menyebut nota tagihan 10 Februari, sedangkan keterangan gambarnya mengetik 20 Februari. Soal ini memakai 10 Februari sesuai tangkapan layar dan kunci jawaban d.` },
+
+{ id: "ppn-dibebaskan", bab: "ppn", hal: 19,
+  q: `Transaksi manakah yang termasuk kategori PPN dibebaskan`,
+  opts: [`PT Susu Segar memberikan produk susu kepada karyawan secara gratis setiap bulan`, `PT Kimia Farma menyediakan vaksin polio dalam rangka pelaksanaan Program Pekan Imunisasi Nasional`, `Penyerahan sumbangan pakaian ke Panti Asuhan`, `CV Aneka menitipkan barang konsinyasi baju muslim di Bogor Dept Store`],
+  a: 1,
+  exp: `Vaksin polio untuk Program Pekan Imunisasi Nasional adalah BKP strategis yang dibebaskan dari PPN (PP BKP strategis; kini PP 49/2022). Opsi a dan c adalah pemberian cuma-cuma, dan d konsinyasi; keduanya tetap terutang PPN tanpa fasilitas pembebasan.` },
+
+{ id: "ppn-zulkifli", bab: "ppn", hal: 20,
+  q: `Bpk Zulkifli menjual tanah dan rumah senilai Rp 3 milyar kepada PT Mawar. Transaksi tersebut dikenakan pajak dengan Tarif`,
+  opts: [`10 persen dan 10 persen`, `5 persen dan 10 persen`, `2,5 persen dan 10 persen`, `10 persen`],
+  a: 2,
+  exp: `Penjual dikenai PPh final 2,5% atas pengalihan hak tanah/bangunan (aspek PPh) dan PPN 10% atas penyerahan rumah (bangunan = BKP) bila penjual berstatus PKP. Tanahnya sendiri bukan BKP. Pembeli juga terutang BPHTB (maks. 5%, lihat bagian BPHTB).`,
+  note: `Soal tidak menyebut Zulkifli sebagai PKP; opsi c adalah yang paling mendekati maksud soal.` },
+
+{ id: "ppn-membangunsendiri", bab: "ppn", hal: 22,
+  q: `Kegiatan membangun sendiri (Pasal 16C) terutang PPN apabila memenuhi syarat-syarat di bawah ini, kecuali`,
+  opts: [`Dilakukan tidak dalam kegiatan usahanya`, `Bangunan bersifat permanen`, `Tenggang waktu antar tahapan membangun sendiri tidak lebih dari 2 tahun`, `Luas bangunan 150m2`],
+  a: 3,
+  exp: `Syarat membangun sendiri (PMK-163/PMK.03/2012): bukan dalam kegiatan usaha, bangunan permanen, jeda antartahap paling lama 2 tahun, dan luas paling sedikit 200 m². Luas 150 m² tidak memenuhi syarat, jadi d bukan syarat yang benar.` },
+
+{ id: "ppn-belumproduksi", bab: "ppn", hal: 23,
+  q: `Berikut ini pernyataan bagi PKP yang belum berproduksi sehingga belum melakukan penyerahan yang terutang pajak sebagai berikut kecuali`,
+  opts: [`Pajak Masukan atas perolehan dan /atau impor Barang Modal dapat dikreditkan`, `PKP dapat mengajukan kelebihan pajak masukan pada setiap masa pajak`, `Berlaku untuk kegiatan industri atau manufaktur`, `Pajak masukan atas perolehan BKP selain Barang Modal tidak dapat dikreditkan`],
+  a: 2,
+  exp: `Aturannya (PMK-31/PMK.03/2014) berlaku untuk seluruh kegiatan usaha (industri, perdagangan, jasa, dan lainnya), bukan hanya industri/manufaktur. Pernyataan a, b, dan d sesuai aturan tersebut.`,
+  note: `Sejak UU Cipta Kerja (Nov 2020), pengkreditan PM PKP belum berproduksi tidak lagi terbatas pada barang modal, sehingga pernyataan d tidak berlaku lagi menurut aturan terbaru.` },
+
+{ id: "ppn-rainbow", bab: "ppn", hal: 24,
+  q: `PT Rainbow Paint, PKP toko cat, melakukan transaksi pada bulan Desember 2020 sebagai berikut (nilai tidak termasuk PPN) sbb : 1) Menjual cat dan mengirimkan tagihan kepada Dinas Sosial Kota Bogor senilai Rp 8,5 juta, 2) Menjual cat kepada Developer Megarana senilai Rp 110 juta, 3) Mengirimkan tagihan atas penjualan cat kepada Dinas Pendidikan Kecamatan Bogor Utara senilai Rp 1,2 juta, 4) Menjual cat dan mengirimkan tagihan kepada Dinas PU Kota Bogor senilai Rp 25 juta. Pajak Keluaran yang dipungut sendiri oleh PT Rainbow Paint pada bulan Desember 2020 adalah`,
+  opts: [`Tidak ada`, `Rp 14, 47 juta`, `Rp 11,97 juta`, `Rp 970 ribu`],
+  extra: `Tidak ada opsi yang tepat`,
+  a: 4,
+  exp: `Instansi pemerintah memungut PPN rekanan untuk pembayaran lebih dari Rp2 juta (tidak termasuk PPN, tidak dipecah-pecah) (PMK-231/PMK.03/2019). Maka transaksi (1) dan (4) dipungut instansi; PT Rainbow memungut sendiri atas penjualan ke swasta (2) dan transaksi (3) yang di bawah batas. Opsi c Rp11,97 juta keliru karena memakai batas Rp10 juta, yaitu batas pemungut BUMN, bukan instansi pemerintah.`,
+  calc: `(2) 10% × 110 jt = 11 jt; (3) 10% × 1,2 jt = 0,12 jt → total 11,12 jt.`,
+  note: `Jawaban Rp11,12 juta tidak ada di opsi soal asli; opsi terdekat adalah c (Rp11,97 juta). Opsi e ditambahkan khusus di kuis ini supaya jawaban yang benar bisa dipilih.` },
+
+{ id: "ppn-nusantara", bab: "ppn", hal: 25,
+  q: `Pada tanggal 5 Desember 2021 PT. Nusantara melakukan import bahan baku dari Kanada melalui pabean Pelabuhan Tanjung Priok dengan harga FOB senilai US $ 40.000, bea masuk 15%, bea masuk tambahan 5%. Asuransi dibayar di luar negeri sebesar 2,5% dari FOB. Berdasarkan SK MenKeu kurs yang berlaku pada saat itu US$ 1 = Rp. 12.000`,
+  parts: [
+    { l: `Nilai yang menjadi dasar pengenaan pajak atas transaksi import tersebut adalah (Rp)`, a: 590400000 },
+    { l: `Apabila PT. Nusantara telah mempunyai Angka Pengenal Import (API) maka besarnya Pajak Penghasilan Pasal 22 (PPh Pasal 22 import) yang dipungut oleh Bea Cukai Tanjung Priok sebesar (Rp)`, a: 14760000 },
+    { l: `PPN Pajak masukan yang dapat dikreditkan atas transaksi import diatas sebesar (Rp)`, a: 59040000 }
+  ],
+  exp: `Nilai pabean = CIF = FOB + asuransi + freight. Bea masuk dan bea masuk tambahan dihitung dari CIF, bukan dari FOB. DPP PPN = CIF + BM + BMT, dikonversi dengan kurs KMK. PPh Pasal 22 impor ber-API 2,5% dihitung dari nilai impor.`,
+  calc: `CIF = 40.000 + 1.000 = US$41.000 → BM = 15% × 41.000 = 6.150; BMT = 5% × 41.000 = 2.050 → nilai impor = US$49.200 × 12.000 = Rp590.400.000. PPN = 10% × 590,4 jt = Rp59.040.000. PPh 22 = 2,5% × 590,4 jt = Rp14.760.000.`,
+  note: `Freight tidak disebut di soal sehingga dianggap nol. Bila impor terjadi sejak 1 April 2022, tarif PPN 11% (= Rp64.944.000). Tulis angka penuh tanpa titik, contoh 59040000.` },
+
+{ id: "ppn-ricar", bab: "ppn", hal: 30,
+  q: `Selain usaha perdagangan emas perhiasan, Ridho juga mempunyai usaha penjualan kendaraan bermotor bekas melalui CV Ricar yang telah dikukuhkan sebagai PKP. Pada bulan Oktober 2020, total penjualan CV Ricar adalah Rp 650 juta (tidak termasuk PPN). Pada bulan tersebut, perusahaan dipungut PPN sebesar Rp 30 juta saat membeli mobil bekas. PPN yang harus disetor ke kas negara dalam SPT Masa PPN Oktober 2020 adalah`,
+  opts: [`Rp 35 juta`, `Rp 65 juta`, `Rp 19,5 juta`, `Rp 6,5 juta`],
+  a: 3,
+  exp: `Penyerahan kendaraan bermotor bekas oleh PKP pedagang memakai DPP nilai lain 10% × harga jual. PM atas pembelian kendaraan bekas tidak dapat dikreditkan karena sudah diperhitungkan dalam nilai lain, sehingga PPN disetor = Pajak Keluaran (PMK-75/2010 jo. PMK-121/2015).`,
+  calc: `DPP = 10% × 650 jt = 65 jt → PPN = 10% × 65 jt = 6,5 jt (PM Rp30 jt tidak dikreditkan).` },
+
+{ id: "ppn-abc", bab: "ppn", hal: 34,
+  q: `PT ABC adalah PKP industri suku cadang kereta api. Pemerintah memberikan fasilitas tidak dipungut untuk penyerahan suku cadang kereta api. Jika pada suatu masa PT ABC dipungut PPN sebesar Rp 75 juta atas penggunaan software desain kereta api, maka PPN tersebut`,
+  opts: [`Dapat dikreditkan seluruhnya`, `Dapat dikreditkan sebagian`, `Tidak dapat dikreditkan seluruhnya`, `Menjadi komponen harga perolehan`],
+  a: 0,
+  exp: `Pada fasilitas PPN tidak dipungut, PM atas perolehan BKP/JKP yang berkaitan tetap dapat dikreditkan (Pasal 16B UU PPN). Kebalikannya, pada fasilitas dibebaskan PM tidak dapat dikreditkan.` },
+
+{ id: "ppn-pradana", bab: "ppn", hal: 37,
+  q: `Pada 6 Januari 2018, PT Pradana yang bergerak dalam bidang usaha tekstil dan garmen, mengekspor bahan tekstil ke Hongkong dengan nilai Ekspor sebesar Rp.4.500.000.000,00 PEB Nomor 25 tertanggal 6 Januari 2017 dan telah di muat oleh KPP Bea dan Cukai Tanjung Priok. Pada tanggal yang sama dalam PEB tersebut tercantum Smart Hongkong Ltd yang membeli hasil produksinya di Hongkong. Mana pernyataan yang salah`,
+  opts: [`Dikenai tarif PPN 0 persen`, `PEB merupakan dokumen yang dipersamakan dengan Faktur Pajak`, `Ekspor barang bukan merupakan objek PPN`],
+  a: 2,
+  exp: `Ekspor BKP berwujud oleh PKP adalah objek PPN dengan tarif 0% (Pasal 7 ayat (2) UU PPN), dan PEB dipersamakan dengan Faktur Pajak. Karena itu pernyataan c yang salah.`,
+  note: `Soal menulis ekspor 2018 tetapi PEB bertanggal 2017; kemungkinan salah ketik dan tidak memengaruhi jawaban.` },
+
+{ id: "ppn-pesawat", bab: "ppn", hal: 39,
+  q: `PT A PKP yang bergerak dalam industri pesawat terbang, menjual pesawatnya yang mendapatkan fasilitas tidak dipungut PPN, maka`,
+  opts: [`tidak perlu membuat faktur pajak`, `dibuatkan faktur pajak dengan kode 08`, `dibuatkan faktur pajak dengan kode 01`, `dibuatkan faktur pajak dengan kode 07`],
+  a: 3,
+  exp: `PKP tetap wajib membuat Faktur Pajak meski PPN tidak dipungut, memakai kode transaksi 07 (penyerahan yang PPN-nya tidak dipungut). Kode 08 untuk PPN dibebaskan dan kode 01 untuk penyerahan normal.`,
+  note: `Angka kode pada gambar sumber buram; terbaca b = 08, c = 01, d = 07.` },
+
+{ id: "ppn-semen", bab: "ppn", hal: 40,
+  q: `PT Semen Nusantara (PKP) pada tanggal 4 November 2020 menjual semen secara tunai kepada PT WIKA (PKP BUMN) senilai Rp 55 juta (termasuk PPN). 2 minggu kemudian, pada tanggal 18 November 2020, PT Semen Nusantara mengirimkan semen kepada WIKA senilai Rp 9,9 juta (termasuk PPN). Pernyataan yang benar adalah`,
+  opts: [`Atas transaksi tanggal 4 November dan tanggal 18 November dipungut PT WIKA`, `Atas transaksi tanggal 4 November dan tanggal 18 November dipungut PT Semen Nusantara`, `Atas transaksi tanggal 4 November, PT WIKA memungut PPN, sedangkan transaksi tanggal 18 November dipungut PT Semen Nusantara`, `Atas transaksi tanggal 4 November, PT Semen Nusantara memungut PPN, sedangkan transaksi tanggal 18 November dipungut PT WIKA`],
+  a: 2,
+  exp: `BUMN memungut PPN atas pembayaran paling banyak Rp10 juta (termasuk PPN) yang tidak dipecah-pecah (PMK-85/PMK.03/2012 jo. PMK-136/PMK.03/2012). Rp55 juta melewati batas sehingga WIKA memungut; Rp9,9 juta di bawah batas sehingga Semen Nusantara memungut sendiri.`,
+  calc: `55 jt ÷ 1,1 = 50 jt → PPN 5 jt (dipungut WIKA). 9,9 jt ÷ 1,1 = 9 jt → PPN 0,9 jt (dipungut sendiri).`,
+  note: `Aturan ini diganti PMK-8/PMK.03/2021 (berlaku 1 Feb 2021); soal bertanggal Nov 2020 sehingga memakai aturan lama.` },
+
+{ id: "ppn-penyerahan", bab: "ppn", hal: 43,
+  q: `Tidak termasuk dalam pengertian penyerahan Barang Kena Pajak adalah:`,
+  opts: [`Penyerahan BKP kepada Makelar`, `Penyerahan BKP kepada non PKP`, `Penyerahan BKP kepada Pemerintah`, `Penyerahan BKP kepada Pedagang perantara`],
+  a: 0,
+  exp: `Penyerahan BKP kepada makelar (sebagaimana dimaksud KUHD) dan penyerahan BKP untuk jaminan utang bukan penyerahan BKP (Pasal 1A ayat (2) UU PPN versi 2020). Penyerahan kepada non-PKP, Pemerintah, dan pedagang perantara tetap penyerahan BKP.` },
+
+{ id: "ppn-cahaya", bab: "ppn", hal: 45,
+  q: `Pajak masukan untuk PT Cahaya Kemilau yang seluruh produknya diekspor ke luar negeri`,
+  opts: [`Menjadi komponen harga perolehan`, `Tidak dapat dimintakan pengembalian`, `Tidak dapat dikreditkan`, `Dapat dikreditkan`],
+  a: 3,
+  exp: `Ekspor BKP bertarif 0% sehingga PM atas perolehan yang berkaitan dengan ekspor dapat dikreditkan, dan kelebihannya dapat diminta kembali (restitusi). Opsi c salah, dan opsi b juga salah karena eksportir justru berhak atas pengembalian.` },
+
+{ id: "ppn-dms", bab: "ppn", hal: 46,
+  q: `Pada Data Mandiri Sukses (DMS) selaku PKP dengan jenis usaha perdagangan komputer, menyerahkan komputer kepada PT Pertamina selaku BUMN pada tanggal 4 April 2020 yang pembayarannya menggunakan valuta asing. Nilai kurs pada saat penyerahan USD 1 = Rp 14.300. Penagihan dilakukan pada tanggal 22 Mei 2020. Nilai kurs pada saat penagihan USD 1 = 14.340. Pembayaran baru diterima pada tanggal 21 Juni 2020 yang pada waktu itu Nilai Kurs telah berubah menjadi USD 1 = Rp 14.320, sehubungan dengan itu maka`,
+  opts: [`PT Pertamina selaku pihak pembeli BKP wajib menyesuaikan nilai kurs dalam Faktur Pajak dengan cara mencoret angka yang ada diganti dengan nilai kurs pada saat pembayaran serta membubuhkan paraf`, `DMS wajib membuat Faktur Pajak pada tanggal 4 April 2020 dan setelah menerima pembayaran tidak perlu menyesuaikan nilai kurs dalam Faktur Pajak`, `DMS membuat Faktur Pajak Pengganti dan membetulkan SPT Masa PPN Masa Pajak dilaporkannya Faktur Pajak yang diganti`, `DMS membuat Faktur Pajak untuk memungut PPN atas selisih nilai kurs dan dilaporkan dalam SPT Masa PPN Masa Pajak Juni 2020`],
+  a: 1,
+  exp: `Nilai valas dikonversi ke rupiah dengan kurs KMK pada saat Faktur Pajak dibuat. Selisih kurs yang timbul setelah itu (saat tagih/bayar) tidak mengubah PPN yang sudah dipungut, sehingga tidak ada coretan, Faktur Pajak Pengganti, pembetulan SPT, maupun Faktur Pajak selisih kurs.` },
+
+/* ---------------- PPnBM ---------------- */
+{ id: "ppnbm-benar", bab: "ppnbm", hal: 10,
+  q: `Pernyataan yang benar mengenai PPnBM adalah`,
+  opts: [`Setiap BKP yang terkena PPN, pasti terkena PPnBM`, `Bersifat multistage levy`, `Jika suatu transaksi tidak kena PPN maka tidak kena PPnBM`, `PPnBM berkarakter seperti PPN, yaitu tidak menjadi biaya bagi perusahaan`],
+  a: 2,
+  exp: `PPnBM hanya dikenakan atas BKP tergolong mewah yang atas penyerahannya terutang PPN, sehingga tanpa PPN tidak ada PPnBM. Opsi a salah (hanya BKP mewah), b salah (PPnBM dikenakan sekali, single stage), d salah (PPnBM pada umumnya menjadi biaya, tidak dikreditkan).` },
+
+{ id: "ppnbm-bkpmewah", bab: "ppnbm", hal: 13,
+  q: `Yang tidak termasuk BKP tergolong mewah adalah`,
+  opts: [`yacht untuk keperluan negara`, `helikopter`, `kendaraan untuk golf`, `rumah dengan harga jual 20 miliar`],
+  a: 0,
+  exp: `Yacht dikenai PPnBM kecuali untuk kepentingan negara, angkutan umum, atau usaha pariwisata (PP 61/2020). Helikopter (pesawat udara) dan kendaraan khusus golf termasuk BKP mewah.`,
+  note: `Hunian mewah baru kena PPnBM 20% bila harga jual Rp30 miliar atau lebih (PMK-86/PMK.010/2019). Jadi rumah Rp20 miliar pada opsi d sebenarnya juga bukan BKP mewah di 2020; soal ini cacat bila memakai aturan 2020 (ambang lama Rp20 miliar). Jawaban a tetap yang paling pasti.` },
+
+{ id: "ppnbm-sahabat", bab: "ppnbm", hal: 16,
+  q: `Pada tanggal 15 Desember 2018 PT. Sahabat (mempunyai API) adalah importir barang mewah yang melakukan impor barang mewah dengan nilai Cost US$ 250.000, Insurance US$ 5000, freight US$ 5000, Bea Masuk 20%, Bea Masuk Tambahan 30%; PPnbM 50% dengan nilai kurs KMK = Rp 14.430 per dolar dan kurs tengah BI Rp. 14.450 per dollar. PPN Pajak masukan yang dapat dikreditkan atas transaksi import diatas sebesar :`,
+  opts: [`Rp 454.610.000`, `Rp 488.410.000`, `Rp 559.520.000`, `Rp 562.770.000`],
+  a: 3,
+  exp: `DPP PPN impor = CIF + BM + pungutan pabean lain (BMT), tidak termasuk PPN dan PPnBM, dikonversi dengan kurs KMK (bukan kurs tengah BI). PPN impor ini menjadi PM yang dapat dikreditkan; PPnBM yang dibayar tidak dapat dikreditkan kecuali barang dijual lagi sebagai BKP mewah.`,
+  calc: `CIF = 250.000 + 5.000 + 5.000 = 260.000 → BM = 20% = 52.000; BMT = 30% = 78.000 → nilai impor US$390.000 × 14.430 = Rp5.627.700.000 → PPN = 10% × = Rp562.770.000. (PPnBM = 50% × 5.627.700.000 = Rp2.813.850.000.)` },
+
+{ id: "ppnbm-salah", bab: "ppnbm", hal: 38,
+  q: `Pernyataan manakah yang salah mengenai PPnBM`,
+  opts: [`Minuman keras termasuk objek PPnBM`, `PPnBM dikenakan atas barang yang dikonsumsi untuk menunjukkan status yang pada umumnya dikonsumsi hanya oleh masyarakat yang berpenghasilan tinggi`, `Apartemen mewah dikenakan PPN dan PPnBM`, `PPnBM dikenakan atas semua barang yang diimpor dari luar negeri`],
+  a: 3,
+  exp: `PPnBM hanya dikenakan atas BKP yang tergolong mewah (kendaraan bermotor dan kelompok mewah tertentu), bukan atas semua barang impor. Pernyataan b (konsumsi golongan berpenghasilan tinggi) dan c (hunian mewah kena PPN dan PPnBM) sesuai konsep PPnBM.`,
+  note: `Opsi a juga tidak ada dalam daftar BKP mewah PP 61/2020 (minuman beralkohol dikenai cukai), tetapi d tetap yang paling jelas salah.` },
+
+{ id: "ppnbm-polda", bab: "ppnbm", hal: 42,
+  q: `PT Indomobil menyumbang beberapa unit sedan kepada Polda untuk dimanfaatkan sebagai mobil patrol`,
+  opts: [`Dibebaskan dari pengenaan PPN dan PPn BM karena merupakan sumbangan`, `Dikenai PPN dan PPn BM tanpa fasilitas meskipun merupakan sumbangan`, `Tidak dikenai PPN dan PPn BM karena merupakan sumbangan`, `Dikenai PPN dan PPn BM dengan fasilitas dibebaskan, namun tetap dikenai PPN tanpa fasilitas meskipun merupakan sumbangan`],
+  a: 1,
+  exp: `Pemberian cuma-cuma BKP adalah penyerahan BKP (Pasal 1A UU PPN). Sedan adalah BKP mewah sehingga terutang PPN dan PPnBM dengan DPP nilai lain; status sumbangan atau penerima instansi Polri tidak otomatis memberi pembebasan.` },
+
+/* ---------------- BPHTB ---------------- */
+{ id: "bphtb-bunyamin", bab: "bphtb", hal: 8,
+  q: `Bunyamin adalah penduduk Kabupaten XYZ. Ia membeli tanah yang berlokasi di Kabupaten PQR sebesar Rp 810 juta. Informasi mengenai BPHTB adalah sebagai berikut : Tarif 4% untuk Kabupaten XYZ, 5% untuk Kabupaten PQR dengan NPOPTKP Kabupaten XYZ Rp 50 juta dan Kabupaten PQR Rp 60 juta. Besarnya BPHTB yang terutang adalah`,
+  opts: [`Rp 30,4 juta`, `Rp 38 juta`, `Rp 37,5 juta`, `Rp 30 juta`],
+  a: 2,
+  exp: `BPHTB terutang di daerah letak objek (Kab. PQR), jadi tarif 5% dan NPOPTKP Rp60 juta milik PQR yang dipakai, bukan milik daerah domisili pembeli.`,
+  calc: `BPHTB = 5% × (810 jt − 60 jt) = 5% × 750 jt = 37,5 jt.`,
+  note: `Menurut UU HKPD (UU 1/2022) NPOPTKP ditetapkan paling sedikit Rp80 juta dan tarif maksimum 5%.` },
+
+{ id: "bphtb-hibah-rumus", bab: "bphtb", hal: null,
+  q: `Bapak Dion menghibahkan rumah senilai Rp 750 juta kepada Arief Maulana (anak kandung. Transaksi tersebut menggunakan Rumus Tarif`,
+  opts: [`5 persen x 50 persen x (NPOP-NPOPTKP)`, `10 persen`, `15 persen`, `5 persen`],
+  a: 0,
+  exp: `Perolehan hak karena hibah adalah objek BPHTB, dibayar penerima hibah. Untuk hibah kepada keluarga sedarah garis lurus satu derajat dipakai tarif 5% dengan pengurangan 50% sesuai ketentuan daerah. Opsi "5 persen" saja tidak memuat pengurangan; 10% dan 15% tidak berdasar karena tarif BPHTB maksimum 5%.`,
+  calc: `BPHTB = 5% × 50% × (NPOP − NPOPTKP). Ilustrasi: NPOP 750 jt, NPOPTKP 60 jt → 2,5% × 690 jt = 17,25 jt.`,
+  note: `Pengurangan 50% bersumber dari Perda/kebijakan kepala daerah, bukan angka tetap UU. Soal serupa di PDF asli (Chaerul Ahmad ke Setiawan Wijaya) menggunakan opsi dan jawaban yang sama, jadi digabung.` },
+
+{ id: "bphtb-hibah-jenis", bab: "bphtb", hal: null,
+  q: `Bapak Tohir Ahmad menghibahkan rumah senilai Rp 700 juta kepada Setiawan Prasetya (anak kandung). Transaksi tersebut termasuk jenis Pajak`,
+  opts: [`BPHTB`, `PBB`, `PPh Pasal 4:2`, `PPN PPnBM`],
+  a: 0,
+  exp: `Perolehan hak karena hibah adalah objek BPHTB, dibayar oleh penerima hibah. Bagi pemberi hibah, hibah kepada anak kandung dibebaskan dari PPh final (dengan SKB), jadi jenis pajak untuk penerima adalah BPHTB.` },
+
+{ id: "bphtb-tidakdikenakan", bab: "bphtb", hal: 21,
+  q: `Yang tidak dikenakan BPHTB adalah`,
+  opts: [`Perolehan tanah dan bangunan karena hadiah undian`, `Perolehan tanah dan bangunan karena hibah`, `Perolehan tanah karena waris`, `Perolehan tanah untuk keperluan ibu kota negara yang baru`],
+  a: 3,
+  exp: `Objek BPHTB mencakup hadiah, hibah, dan waris. Yang dikecualikan antara lain perolehan oleh negara untuk penyelenggaraan pemerintahan atau pembangunan bagi kepentingan umum (UU PDRD), dan perolehan tanah untuk ibu kota negara yang baru masuk kategori ini.` },
+
+{ id: "bphtb-amin", bab: "bphtb", hal: 36,
+  q: `Tn. Amin menerima warisan dari orang tuanya sebidang tanah dan bangunan dengan nilai pasar pada waktu pendaftaran hak sebesar Rp250 juta. Terhadap tanah dan bangunan tersebut telah dikenakan PBB dengan NJOP sebesar Rp325 juta. Apabila NPOPTKP karena waris untuk daerah tersebut ditentukan sebesar Rp250 juta maka BPHTB yang terutang adalah sebesar`,
+  opts: [`Rp. 37.500.000`, `Rp.1.875.000`, `Nihil`, `Rp.3.750.000`],
+  a: 3,
+  exp: `Nilai pasar (Rp250 juta) lebih rendah dari NJOP PBB (Rp325 juta), maka NPOP = NJOP Rp325 juta (UU PDRD). BPHTB = 5% × (NPOP − NPOPTKP).`,
+  calc: `5% × (325 jt − 250 jt) = 5% × 75 jt = 3,75 jt.`,
+  note: `Bila Perda memberi pengurangan 50% atas waris, hasilnya Rp1.875.000 (opsi b); soal tidak menyebut pengurangan itu.` },
+
+/* ---------------- PBB (studi kasus terpadu BPHTB-PBB) ---------------- */
+{ id: "pbb-3lokasi", bab: "pbb", hal: 27,
+  q: `Perusahaan memperoleh tanah dan bangunan di 3 lokasi seperti pada tabel di bawah. NJOPTKP sebesar Rp 12.000.000 dan NPOPTKP sebesar Rp 60.000.000; tarif PBB 0,2 persen.`,
+  table: {
+    head: [`Lokasi`, `Tanggal perolehan`, `Luas`, `Harga pasar per m²`, `NJOP per m²`],
+    rows: [
+      [`Lokasi 1: Tanah`, `1 September 2012`, `400 m²`, `Rp 1.000.000`, `Rp 1.032.000`],
+      [`Lokasi 1: Bangunan`, `31 Desember 2014`, `200 m²`, `Rp 2.200.000`, `Rp 2.200.000`],
+      [`Lokasi 2: Tanah`, `4 Februari 2017`, `400 m²`, `Rp 390.000`, `Rp 394.000`],
+      [`Lokasi 3: Tanah`, `5 November 2019`, `700 m²`, `Rp 700.000`, `Rp 702.000`]
+    ]
+  },
+  parts: [
+    { l: `Total Nilai Perolehan Objek Pajak untuk menghitung BPHTB perusahaan sebesar (Rp)`, a: 1501800000 },
+    { l: `BPHTB yang harus dibayar oleh perusahaan atas perolehan tanah tersebut sebesar (Rp)`, a: 72090000 },
+    { l: `Nilai Jual Objek Pajak untuk menghitung PBB tahun pajak 2021 sebesar (Rp)`, a: 1501800000 },
+    { l: `PBB yang terhutang untuk tahun pajak 2021 sebesar (Rp)`, a: 2979600 }
+  ],
+  exp: `NPOP adalah harga transaksi/pasar, tetapi bila lebih rendah dari NJOP PBB yang dipakai adalah NJOP. Pada semua objek harga pasar ≤ NJOP, sehingga NPOP = NJOP. PBB = tarif × (NJOP − NJOPTKP), dengan NJOPTKP diberikan sekali per wajib pajak di satu daerah.`,
+  calc: `NJOP/NPOP: L1 tanah 400 × 1.032.000 = 412.800.000; L1 bangunan 200 × 2.200.000 = 440.000.000; L2 400 × 394.000 = 157.600.000; L3 700 × 702.000 = 491.400.000 → total 1.501.800.000. BPHTB = 5% × (1.501.800.000 − 60.000.000) = 72.090.000. PBB = 0,2% × (1.501.800.000 − 12.000.000) = 2.979.600.`,
+  note: `Teks pembuka soal terpotong di PDF, jadi dipakai asumsi: seluruh objek diperoleh dan dihitung bersama, tarif BPHTB 5%, satu NPOPTKP dan satu NJOPTKP. Pada soal asli bagian ini berupa pilihan dropdown; di sini ditulis sebagai isian angka. Tulis angka penuh tanpa titik, contoh 72090000.` },
+
+/* ---------------- Bea Meterai ---------------- */
+{ id: "meterai-objek", bab: "meterai", hal: 14,
+  q: `Manakah yang bukan menjadi objek bea meterai`,
+  opts: [`Akta-akta notaris termasuk salinannya`, `Dokumen yang akan digunakan sebagai alat pembuktian di muka pengadilan`, `Surat hibah`, `Segala bentuk ijasah`],
+  a: 3,
+  exp: `Ijazah termasuk dokumen yang dikecualikan dari bea meterai. Akta notaris dan salinannya, dokumen alat bukti di pengadilan, dan surat hibah (dokumen perdata sebagai alat pembuktian) adalah objek bea meterai.`,
+  note: `UU 10/2020 berlaku 1 Jan 2021: tarif tunggal Rp10.000 (sebelumnya Rp3.000 dan Rp6.000 menurut UU 13/1985).` }
+];
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "kuis-perpajakan-ii-v1";
+  var byId = {}; Q.forEach(function (q) { byId[q.id] = q; });
+  var LET = ["a", "b", "c", "d", "e", "f"];
+
+  var cfg = { mode: "latihan", babs: Object.keys(BAB), shuffle: false };
+  var S = null; // sesi aktif
+  var timerH = null;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function pickItems() { return Q.filter(function (q) { return cfg.babs.indexOf(q.bab) >= 0; }); }
+
+  function store(v) { try { if (v == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function restore() { try { var j = localStorage.getItem(KEY); return j ? JSON.parse(j) : null; } catch (e) { return null; } }
+  function save() { store(S); }
+
+  /* ---------- nilai ---------- */
+  function parseNum(s) {
+    if (s == null) return NaN;
+    var t = String(s).toLowerCase().replace(/rp/g, "").replace(/\s/g, "");
+    if (!t) return NaN;
+    if (/,/.test(t)) t = t.replace(/\./g, "").replace(",", "."); else t = t.replace(/\./g, "");
+    return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+  }
+  function isMulti(q) { return !!q.parts; }
+  function answered(q, v) {
+    if (v == null) return false;
+    if (isMulti(q)) return v.some(function (x) { return String(x || "").trim() !== ""; });
+    return typeof v === "number";
+  }
+  function grade(q, v) {
+    if (isMulti(q)) {
+      var oks = q.parts.map(function (p, i) { var n = parseNum(v && v[i]); return !isNaN(n) && Math.abs(n - p.a) < 0.5; });
+      return { got: oks.filter(Boolean).length, max: q.parts.length, parts: oks };
+    }
+    return { got: v === q.a ? 1 : 0, max: 1 };
+  }
+  function status(q) { // untuk warna navigator
+    var v = S.ans[q.id];
+    if (S.done || S.checked[q.id]) {
+      if (!answered(q, v)) return "bad";
+      var g = grade(q, v); return g.got === g.max ? "good" : "bad";
+    }
+    return answered(q, v) ? "ans" : "";
+  }
+  function locked(q) { return S.done || (S.mode === "latihan" && S.checked[q.id]); }
+  function revealed(q) { return S.done || (S.mode === "latihan" && S.checked[q.id]); }
+
+  /* ---------- tampilan ---------- */
+  function show(which) {
+    ["setup", "quiz", "result"].forEach(function (k) { $(k).hidden = k !== which; });
+    $("topActions").hidden = which === "setup";
+    if (which !== "quiz" && timerH) { clearInterval(timerH); timerH = null; }
+  }
+
+  function buildSetup() {
+    var box = $("chips"); box.textContent = "";
+    Object.keys(BAB).forEach(function (k) {
+      var n = Q.filter(function (q) { return q.bab === k; }).length;
+      var b = el("button", "chip"); b.type = "button"; b.dataset.bab = k;
+      b.appendChild(document.createTextNode(BAB[k]));
+      b.appendChild(el("span", "c num", String(n)));
+      b.setAttribute("aria-pressed", cfg.babs.indexOf(k) >= 0 ? "true" : "false");
+      b.onclick = function () {
+        var i = cfg.babs.indexOf(k);
+        if (i >= 0) cfg.babs.splice(i, 1); else cfg.babs.push(k);
+        b.setAttribute("aria-pressed", i >= 0 ? "false" : "true"); updateStart();
+      };
+      box.appendChild(b);
+    });
+    document.querySelectorAll(".mode").forEach(function (m) {
+      m.onclick = function () {
+        cfg.mode = m.dataset.mode;
+        document.querySelectorAll(".mode").forEach(function (x) { x.setAttribute("aria-pressed", x === m ? "true" : "false"); });
+      };
+    });
+    $("shuffle").onchange = function () { cfg.shuffle = this.checked; };
+    updateStart();
+    var old = restore();
+    if (old && old.order && !old.done && old.order.every(function (id) { return byId[id]; })) {
+      var n = Object.keys(old.ans).filter(function (id) { return answered(byId[id], old.ans[id]); }).length;
+      $("resumeInfo").textContent = "Mode " + old.mode + ", " + n + " dari " + old.order.length + " soal terjawab.";
+      $("resume").hidden = false;
+      $("btnResume").onclick = function () { S = old; startTimer(); go(S.i); };
+      $("btnDiscard").onclick = function () { store(null); $("resume").hidden = true; };
+    }
+  }
+  function updateStart() {
+    var n = pickItems().length;
+    $("btnStart").disabled = n === 0;
+    $("startInfo").textContent = n ? n + " soal" : "Pilih minimal satu bab.";
+  }
+
+  function newSession(ids, mode) {
+    S = { mode: mode, order: ids, ans: {}, checked: {}, flag: {}, i: 0, done: false, t0: Date.now(), tEnd: null };
+    save(); startTimer(); go(0);
+  }
+  function startFromCfg() {
+    var ids = pickItems().map(function (q) { return q.id; });
+    if (cfg.shuffle) for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
+    newSession(ids, cfg.mode);
+  }
+
+  function startTimer() {
+    if (timerH) clearInterval(timerH);
+    var tick = function () {
+      if (!S) return;
+      var end = S.done && S.tEnd ? S.tEnd : Date.now();
+      var s = Math.max(0, Math.floor((end - S.t0) / 1000));
+      $("timer").textContent = "· " + String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    };
+    tick(); timerH = setInterval(tick, 1000);
+  }
+
+  function go(i) {
+    S.i = Math.max(0, Math.min(S.order.length - 1, i)); save();
+    show("quiz"); renderQuiz();
+    window.scrollTo(0, 0);
+  }
+
+  function renderQuiz() {
+    var q = byId[S.order[S.i]];
+    $("qBab").textContent = BAB[q.bab];
+    $("qHal").textContent = q.hal ? "· hal. " + q.hal + " PDF soal" : "";
+    $("modeLabel").textContent = S.done ? "Pembahasan" : (S.mode === "latihan" ? "Latihan" : "Ujian");
+    renderCard(q); renderGrid(); renderFinish();
+  }
+
+  function renderCard(q) {
+    var card = $("card"); card.textContent = "";
+    var head = el("div", "bar");
+    head.style.marginBottom = "10px";
+    head.appendChild(el("span", "qnum num", "Soal " + (S.i + 1) + " dari " + S.order.length));
+    var fl = el("button", "flag", "Tandai soal"); fl.type = "button";
+    fl.setAttribute("aria-pressed", S.flag[q.id] ? "true" : "false");
+    fl.onclick = function () { S.flag[q.id] = !S.flag[q.id]; save(); fl.setAttribute("aria-pressed", S.flag[q.id] ? "true" : "false"); renderGrid(); };
+    head.appendChild(fl);
+    card.appendChild(head);
+
+    if (q.ctx) { var c = el("div", "ctx"); q.ctx.forEach(function (p) { c.appendChild(el("p", null, p)); }); card.appendChild(c); }
+    card.appendChild(el("p", "qtext", q.q));
+    if (q.table) {
+      var w = el("div", "tbl-wrap"), t = el("table", "t"), th = el("tr");
+      q.table.head.forEach(function (h) { th.appendChild(el("th", null, h)); });
+      var thead = el("thead"); thead.appendChild(th); t.appendChild(thead);
+      var tb = el("tbody");
+      q.table.rows.forEach(function (r) { var tr = el("tr"); r.forEach(function (x) { tr.appendChild(el("td", null, x)); }); tb.appendChild(tr); });
+      t.appendChild(tb); w.appendChild(t); card.appendChild(w);
+    }
+
+    var v = S.ans[q.id], lk = locked(q), rv = revealed(q);
+    if (isMulti(q)) {
+      var fs = el("div", "fields");
+      var g = rv ? grade(q, v) : null;
+      q.parts.forEach(function (p, i) {
+        var f = el("div", "field" + (rv ? (g.parts[i] ? " ok" : " no") : ""));
+        var id = "f-" + q.id + "-" + i;
+        var lab = el("label", null, p.l); lab.htmlFor = id; f.appendChild(lab);
+        var iw = el("div", "inwrap"); iw.appendChild(el("span", null, "Rp"));
+        var inp = document.createElement("input"); inp.id = id; inp.type = "text"; inp.inputMode = "decimal"; inp.autocomplete = "off";
+        inp.placeholder = "angka penuh"; inp.value = (v && v[i]) || ""; inp.disabled = lk;
+        inp.oninput = function () {
+          var cur = S.ans[q.id] || new Array(q.parts.length).fill("");
+          cur = cur.slice(); cur[i] = inp.value; S.ans[q.id] = cur; save(); renderGrid(); updateActions(q);
+        };
+        iw.appendChild(inp); f.appendChild(iw);
+        if (rv && !g.parts[i]) f.appendChild(el("div", "fkey", "Jawaban benar: Rp " + fmt(p.a)));
+        fs.appendChild(f);
+      });
+      card.appendChild(fs);
+    } else {
+      var list = el("div", "opts"); list.setAttribute("role", "radiogroup");
+      var all = q.opts.slice(); if (q.extra) all.push(q.extra);
+      all.forEach(function (txt, i) {
+        var b = el("button", "opt"); b.type = "button"; b.disabled = lk;
+        b.setAttribute("role", "radio"); b.setAttribute("aria-checked", v === i ? "true" : "false");
+        if (q.extra && i === all.length - 1) b.classList.add("extra");
+        b.appendChild(el("span", "l", LET[i] + "."));
+        b.appendChild(el("span", "tx", q.extra && i === all.length - 1 ? txt + " (opsi tambahan, tidak ada di soal asli)" : txt));
+        if (rv) { if (i === q.a) b.classList.add("ok"); else if (i === v) b.classList.add("no"); }
+        else if (v === i) b.classList.add("sel");
+        b.onclick = function () {
+          S.ans[q.id] = (S.mode === "ujian" && v === i) ? undefined : i; save(); renderCard(q); renderGrid(); renderFinish();
+        };
+        list.appendChild(b);
+      });
+      card.appendChild(list);
+    }
+
+    var act = el("div", "actions"); act.id = "actions"; card.appendChild(act);
+    updateActions(q);
+
+    if (rv) card.appendChild(feedback(q, v));
+  }
+
+  function updateActions(q) {
+    var act = $("actions"); if (!act) return; act.textContent = "";
+    var prev = el("button", "btn", "Sebelumnya"); prev.type = "button"; prev.disabled = S.i === 0; prev.onclick = function () { go(S.i - 1); };
+    act.appendChild(prev);
+    if (S.mode === "latihan" && !S.done && !S.checked[q.id]) {
+      var chk = el("button", "btn primary", "Periksa jawaban"); chk.type = "button";
+      chk.disabled = !answered(q, S.ans[q.id]);
+      chk.onclick = function () { S.checked[q.id] = true; save(); renderCard(q); renderGrid(); renderFinish(); };
+      act.appendChild(chk);
+    }
+    act.appendChild(el("span", "sp"));
+    if (S.i < S.order.length - 1) {
+      var nx = el("button", "btn" + ((S.done || S.checked[q.id] || S.mode === "ujian") ? " primary" : ""), "Berikutnya"); nx.type = "button"; nx.onclick = function () { go(S.i + 1); };
+      act.appendChild(nx);
+    }
+  }
+
+  function feedback(q, v) {
+    var g = grade(q, v), full = g.got === g.max, none = !answered(q, v);
+    var fb = el("div", "fb " + (full ? "ok" : "no"));
+    var title;
+    if (isMulti(q)) title = none ? "Belum dijawab" : (full ? "Semua isian benar" : g.got + " dari " + g.max + " isian benar");
+    else title = none ? "Belum dijawab. Jawaban benar: " + LET[q.a] + "." : (full ? "Benar" : "Belum tepat. Jawaban benar: " + LET[q.a] + ".");
+    fb.appendChild(el("h3", null, title));
+    if (!isMulti(q)) {
+      var all = q.opts.slice(); if (q.extra) all.push(q.extra);
+      var p0 = el("p"); p0.appendChild(el("span", "k", "Kunci: ")); p0.appendChild(document.createTextNode(LET[q.a] + ". " + all[q.a])); fb.appendChild(p0);
+    }
+    var p1 = el("p"); p1.appendChild(el("span", "k", "Penjelasan: ")); p1.appendChild(document.createTextNode(q.exp)); fb.appendChild(p1);
+    if (q.calc) { var c = el("p", "calc"); c.appendChild(el("span", "k", "Hitungan: ")); c.appendChild(document.createTextNode(q.calc)); fb.appendChild(c); }
+    if (q.note) { var n = el("p", "note"); n.appendChild(el("span", "k", "Catatan: ")); n.appendChild(document.createTextNode(q.note)); fb.appendChild(n); }
+    return fb;
+  }
+
+  function renderGrid() {
+    var g = $("grid"); g.textContent = "";
+    S.order.forEach(function (id, i) {
+      var q = byId[id], b = el("button", "n " + status(q) + (i === S.i ? " cur" : "") + (S.flag[id] ? " fl" : ""), String(i + 1));
+      b.type = "button"; b.setAttribute("aria-label", "Soal " + (i + 1)); b.onclick = function () { go(i); };
+      g.appendChild(b);
+    });
+    var done = S.order.filter(function (id) { return answered(byId[id], S.ans[id]); }).length;
+    $("prog").style.width = (100 * done / S.order.length) + "%";
+    $("progText").textContent = done + " dari " + S.order.length + " terjawab";
+    var lg = $("legend"); lg.textContent = "";
+    var items = (S.mode === "latihan" || S.done)
+      ? [["var(--accent-soft)", "terjawab"], ["var(--good-soft)", "benar"], ["var(--bad-soft)", "salah"], ["var(--warn)", "ditandai"]]
+      : [["var(--accent-soft)", "terjawab"], ["var(--surface-2)", "kosong"], ["var(--warn)", "ditandai"]];
+    items.forEach(function (it) { var s = el("span"); var i = el("i"); i.style.background = it[0]; s.appendChild(i); s.appendChild(document.createTextNode(it[1])); lg.appendChild(s); });
+  }
+
+  function renderFinish() {
+    var box = $("finishBox"); box.textContent = "";
+    if (S.done) {
+      var b = el("button", "btn primary", "Kembali ke hasil"); b.type = "button"; b.style.width = "100%"; b.onclick = showResult; box.appendChild(b); return;
+    }
+    var open = box.dataset.open === "1";
+    if (!open) {
+      var f = el("button", "btn" + (S.mode === "ujian" ? " primary" : ""), S.mode === "ujian" ? "Selesai dan lihat skor" : "Lihat hasil"); f.type = "button"; f.style.width = "100%";
+      f.onclick = function () { box.dataset.open = "1"; renderFinish(); };
+      box.appendChild(f);
+    } else {
+      var un = S.order.filter(function (id) { return !answered(byId[id], S.ans[id]); }).length;
+      var c = el("div", "confirm");
+      c.appendChild(el("div", null, un ? un + " soal belum dijawab. Selesaikan sekarang?" : "Semua soal sudah dijawab. Selesaikan sekarang?"));
+      var r = el("div", "row");
+      var y = el("button", "btn primary", "Ya, selesai"); y.type = "button"; y.onclick = finish;
+      var n = el("button", "btn", "Lanjut mengerjakan"); n.type = "button"; n.onclick = function () { box.dataset.open = "0"; renderFinish(); };
+      r.appendChild(y); r.appendChild(n); c.appendChild(r); box.appendChild(c);
+    }
+  }
+
+  function finish() { S.done = true; S.tEnd = Date.now(); save(); $("finishBox").dataset.open = "0"; showResult(); }
+
+  function showResult() {
+    show("result");
+    var root = $("result"); root.textContent = "";
+    var tot = 0, got = 0, per = {}, wrong = [];
+    S.order.forEach(function (id) {
+      var q = byId[id], g = grade(q, S.ans[id]);
+      tot += g.max; got += g.got;
+      var p = per[q.bab] || (per[q.bab] = { got: 0, max: 0 }); p.got += g.got; p.max += g.max;
+      if (g.got < g.max) wrong.push(id);
+    });
+    var pct = tot ? Math.round(100 * got / tot) : 0;
+    var secs = Math.max(0, Math.floor(((S.tEnd || Date.now()) - S.t0) / 1000));
+
+    var panel = el("div", "panel");
+    var sc = el("div", "score");
+    sc.appendChild(el("span", "big num", pct + "%"));
+    var d = el("div"); d.appendChild(el("div", "num", got + " dari " + tot + " poin benar"));
+    d.appendChild(el("div", "muted num", "Waktu " + Math.floor(secs / 60) + " mnt " + (secs % 60) + " dtk · mode " + S.mode));
+    sc.appendChild(d); panel.appendChild(sc);
+    var bars = el("div", "bars");
+    Object.keys(per).forEach(function (k) {
+      var r = el("div", "brow"), pp = per[k];
+      r.appendChild(el("span", null, BAB[k]));
+      var tr = el("div", "track"), fl = el("div", "fill"); fl.style.width = (100 * pp.got / pp.max) + "%"; tr.appendChild(fl); r.appendChild(tr);
+      r.appendChild(el("span", "num", pp.got + "/" + pp.max));
+      bars.appendChild(r);
+    });
+    panel.appendChild(bars);
+    var row = el("div", "row"); row.style.marginTop = "18px";
+    if (wrong.length) {
+      var rw = el("button", "btn primary", "Ulangi " + wrong.length + " soal yang belum benar"); rw.type = "button";
+      rw.onclick = function () { newSession(wrong.slice(), "latihan"); }; row.appendChild(rw);
+    }
+    var again = el("button", "btn", "Menu awal"); again.type = "button"; again.onclick = home; row.appendChild(again);
+    panel.appendChild(row);
+    root.appendChild(panel);
+
+    var lp = el("div", "panel"); lp.style.marginTop = "14px";
+    lp.appendChild(el("h2", null, "Tinjau per soal")); lp.firstChild.style.fontSize = "1.05rem";
+    var list = el("div", "rlist");
+    S.order.forEach(function (id, i) {
+      var q = byId[id], v = S.ans[id], g = grade(q, v), un = !answered(q, v);
+      var b = el("button", "ritem"); b.type = "button";
+      b.appendChild(el("span", "m " + (un ? "u" : (g.got === g.max ? "g" : "b")), un ? "–" : (g.got === g.max ? "✓" : "✗")));
+      b.appendChild(el("span", "tx", (i + 1) + ". " + q.q));
+      b.appendChild(el("small", null, BAB[q.bab]));
+      b.onclick = function () { go(i); };
+      list.appendChild(b);
+    });
+    lp.appendChild(list); root.appendChild(lp);
+    window.scrollTo(0, 0);
+  }
+
+  function home() { S = null; show("setup"); buildSetup(); window.scrollTo(0, 0); }
+
+  $("btnStart").onclick = startFromCfg;
+  $("btnHome").onclick = function () {
+    if (S && !S.done) save();
+    home();
+  };
+
+  document.addEventListener("keydown", function (e) {
+    if (!S || $("quiz").hidden) return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    var q = byId[S.order[S.i]];
+    if (e.key === "ArrowRight") go(S.i + 1);
+    else if (e.key === "ArrowLeft") go(S.i - 1);
+    else if (!isMulti(q) && !locked(q)) {
+      var k = LET.indexOf(e.key.toLowerCase()), n = q.opts.length + (q.extra ? 1 : 0);
+      if (k >= 0 && k < n) { S.ans[q.id] = k; save(); renderCard(q); renderGrid(); renderFinish(); }
+    }
+  });
+
+  buildSetup();
+})();
+</script>
+
+</body></html>
